@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "@flaticon/flaticon-uicons/css/regular/rounded.css";
+@import "@flaticon/flaticon-uicons/css/regular/straight.css";
+@import "@flaticon/flaticon-uicons/css/solid/rounded.css";
+@import "@flaticon/flaticon-uicons/css/bold/rounded.css";
+
+/* Design tokens (taken from the reference stylesheet) */
+:root {
+  --page: #f3f3f3;
+  --primary: #fff;
+  --ink: #000;
+  --th-yellow: #eed39f;
+  --th-blue: #a0cbdf;
+  --th-rose: #dfa0b1;
+  --th-green: #aad0bf;
+  --th-purple: #b6b2d5;
+  --th-grey: #5c5c5c;
+  --th-offgrey: #d9d9d9;
+  --th-gray: #646464;
+}
+
+@theme inline {
+  --font-sans: "Zalando Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Cabinet Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: var(--page);
+  --color-primary: var(--primary);
+  --color-ink: var(--ink);
+  --color-line: var(--th-offgrey);
+
+  --color-th-yellow: var(--th-yellow);
+  --color-th-blue: var(--th-blue);
+  --color-th-rose: var(--th-rose);
+  --color-th-green: var(--th-green);
+  --color-th-purple: var(--th-purple);
+  --color-th-grey: var(--th-grey);
+  --color-th-gray: var(--th-gray);
+  --color-th-offgrey: var(--th-offgrey);
+  --color-th-offwhite: #fafafa;
+
+  --color-th-blue-dark: color-mix(in oklab, black 20%, var(--th-blue));
+  --color-th-blue-darker: color-mix(in oklab, black 50%, var(--th-blue));
+  --color-th-rose-dark: color-mix(in oklab, black 20%, var(--th-rose));
+  --color-th-rose-darker: color-mix(in oklab, black 50%, var(--th-rose));
+  --color-th-green-dark: color-mix(in oklab, black 20%, var(--th-green));
+  --color-th-green-darker: color-mix(in oklab, black 50%, var(--th-green));
+  --color-th-yellow-dark: color-mix(in oklab, black 20%, var(--th-yellow));
+
+  --animate-fade-in: fade-in 0.2s ease-out both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+@layer base {
+  body {
+    background-color: var(--page);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: var(--font-sans);
+  }
+  :focus-visible { outline: 2px solid color-mix(in srgb, var(--ink) 45%, transparent); outline-offset: 2px; }
+  i[class*="fi"] { line-height: 70%; }
+  button:not(:disabled), [role="button"] { cursor: pointer; }
+}
+
+@utility font-title { font-family: var(--font-title); }
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+/* Horizontal edge fade for the question-number strip */
+@utility fade-x {
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+/* Exam lock: hide content while a system key is held (anti screenshot), never print the exam. */
+html[data-cbt-shield] body { visibility: hidden; }
+html[data-cbt-shield] { background: #000; }
+@media print { html[data-cbt-exam] body { display: none !important; } }
