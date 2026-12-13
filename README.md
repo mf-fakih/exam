@@ -8,7 +8,7 @@ Dibangun ulang dari nol dengan mengacu pada tampilan & alur `cbt-exam.abudzarpro
 | Lapisan | Teknologi |
 |---|---|
 | Frontend | React 19, Vite 8, React Router 7, Zustand, Motion, Tailwind CSS 4, Flaticon UIcons, SheetJS |
-| Backend | Node.js ≥ 22.13 (diuji di Node 24), Express 5, zod, helmet, express-rate-limit, multer |
+| Backend | Node.js 24.x, Express 5, zod, helmet, express-rate-limit, multer |
 | Database | SQLite (modul bawaan `node:sqlite`, mode WAL) |
 
 Arsitektur, skema DB, daftar endpoint & model keamanan: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
