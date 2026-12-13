@@ -5,8 +5,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/cbt-api/:path*", "destination": "https://GANTI-DENGAN-URL-BACKEND/cbt-api/:path*" },
-    { "source": "/uploads/:path*", "destination": "https://GANTI-DENGAN-URL-BACKEND/uploads/:path*" },
+    { "source": "/cbt-api/:path*", "destination": "https://exam-production-0cb9eb08.up.railway.app/cbt-api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://exam-production-0cb9eb08.up.railway.app/uploads/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
