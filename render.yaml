@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: cbt-api
+    runtime: node
+    plan: starter            # persistent disks need a paid instance
+    buildCommand: npm ci
+    startCommand: npm run db:seed && npm start
+    healthCheckPath: /cbt-api/health
+    disk:
+      name: cbt-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: TRUST_PROXY
+        value: "2"
+      - key: DB_FILE
+        value: /var/data/cbt.sqlite
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: SEED_SUPERADMIN_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_GURU_PASSWORD
+        sync: false
+      - key: SEED_SANTRI_PASSWORD
+        sync: false

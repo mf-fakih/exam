@@ -75,7 +75,7 @@ Matematika aktif hari ini untuk kelas X A (semua tipe soal), satu draft bersoal,
 |---|---|---|
 | `NODE_ENV` | `development` | `production` mengaktifkan cookie Secure, HSTS |
 | `HOST` / `PORT` | `127.0.0.1` / `3000` | alamat server API |
-| `TRUST_PROXY` | `false` | `true` bila di belakang reverse proxy (nginx, panel hosting) |
+| `TRUST_PROXY` | `false` | jumlah proxy di depan server: `1` (nginx), `2` (Vercel → Railway/Render) |
 | `DB_FILE` | `data/cbt.sqlite` | lokasi database |
 | `UPLOAD_DIR` | `data/uploads` | lokasi file upload |
 | `APP_TZ` | `Asia/Jakarta` | zona waktu jadwal ujian |
@@ -93,11 +93,47 @@ variabel berawalan `VITE_` yang masuk ke bundle.
 
 ## Deploy produksi (ringkas)
 
-1. `npm ci && npm run build`
-2. Set `NODE_ENV=production`, `ALLOWED_ORIGINS=https://domain-anda`, `TRUST_PROXY=true` (bila di
-   belakang proxy), ganti `DEFAULT_PASSWORD_*`.
-3. `npm run db:migrate`, lalu buat akun super admin (seed, kemudian **ganti semua password seed**).
-4. `npm start` di belakang HTTPS (nginx/Caddy) — cookie sesi hanya dikirim lewat HTTPS di produksi.
+Arsitektur: **frontend di Vercel**, **backend + database di Railway atau Render** (butuh disk
+permanen untuk SQLite & upload). Vercel meneruskan `/cbt-api/*` dan `/uploads/*` ke backend
+(lihat `vercel.json`), sehingga browser tetap satu domain dan cookie login berfungsi.
+
+### 1. Backend di Railway (`railway.json` sudah disiapkan)
+
+1. New Project → Deploy from GitHub repo → pilih repo ini.
+2. Tambahkan **Volume** ke service, mount path `/data`.
+3. Variables:
+
+   | Variabel | Nilai |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `TRUST_PROXY` | `2` |
+   | `DB_FILE` | `/data/cbt.sqlite` |
+   | `UPLOAD_DIR` | `/data/uploads` |
+   | `ALLOWED_ORIGINS` | `https://<nama-proyek>.vercel.app` (domain Vercel Anda, pisahkan koma bila lebih dari satu) |
+   | `SEED_SUPERADMIN_PASSWORD`, `SEED_ADMIN_PASSWORD`, `SEED_GURU_PASSWORD`, `SEED_SANTRI_PASSWORD` | password kuat (min. 8 karakter) |
+   | `DEFAULT_PASSWORD_SANTRI`, `DEFAULT_PASSWORD_STAFF` | password awal untuk akun baru |
+
+4. Settings → Networking → **Generate Domain**. Cek `https://<domain-railway>/cbt-api/health`.
+
+Start command (`npm run db:seed && npm start`) menjalankan migrasi; seed hanya mengisi data
+sekali saat database masih kosong dan **menolak** berjalan di produksi tanpa `SEED_*_PASSWORD`.
+
+**Render** sebagai alternatif: gunakan Blueprint `render.yaml` (disk permanen butuh paket berbayar),
+lalu isi variabel yang bertanda `sync: false` di dashboard.
+
+### 2. Frontend di Vercel
+
+1. Edit `vercel.json`: ganti kedua `https://GANTI-DENGAN-URL-BACKEND` dengan domain backend
+   (mis. `https://cbt-api-production.up.railway.app`), commit & push.
+2. Di Vercel: Settings → Build & Deployment, biarkan override kosong (konfigurasi dibaca dari
+   `vercel.json`: build `npm run build`, output `dist`). Opsional: env `VITE_APP_NAME`.
+3. Tambahkan domain Vercel tersebut ke `ALLOWED_ORIGINS` di backend (domain preview Vercel juga,
+   bila ingin login di deployment preview).
+
+### Server sendiri (VPS)
+
+`npm ci && npm run build`, set variabel seperti di atas (`TRUST_PROXY=1` di belakang nginx/Caddy),
+lalu `npm run db:seed && npm start` di belakang HTTPS — server juga menyajikan `dist/` sendiri.
 
 ## Fitur yang direplikasi
 

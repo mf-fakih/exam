@@ -19,7 +19,7 @@ import adminRoutes from './routes/admin.js';
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  if (config.trustProxy) app.set('trust proxy', 1);
+  if (config.trustProxy) app.set('trust proxy', config.trustProxy);
 
   app.use(helmet({
     contentSecurityPolicy: {
@@ -67,6 +67,7 @@ export function createApp() {
     }
     next();
   });
+  api.get('/health', (_req, res) => res.json({ success: true, message: 'OK', data: { uptime: Math.round(process.uptime()) } }));
   api.use(sessionMiddleware);
 
   for (const routes of [authRoutes, academicRoutes, userRoutes, examRoutes, sessionRoutes, monitorRoutes, adminRoutes]) {

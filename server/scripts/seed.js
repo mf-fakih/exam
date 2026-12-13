@@ -19,6 +19,15 @@ const accounts = {
   guru: process.env.SEED_GURU_PASSWORD || 'Guru123!',
   santri: process.env.SEED_SANTRI_PASSWORD || 'Santri123',
 };
+// Never create accounts with the publicly documented default passwords on a production server.
+if (process.env.NODE_ENV === 'production') {
+  const missing = ['SEED_SUPERADMIN_PASSWORD', 'SEED_ADMIN_PASSWORD', 'SEED_GURU_PASSWORD', 'SEED_SANTRI_PASSWORD']
+    .filter((k) => !process.env[k] || process.env[k].length < 8);
+  if (missing.length) {
+    console.error(`[seed] production: set ${missing.join(', ')} (min. 8 karakter) sebelum seed pertama.`);
+    process.exit(1);
+  }
+}
 const hashes = Object.fromEntries(await Promise.all(Object.entries(accounts).map(async ([k, v]) => [k, await hashPassword(v)])));
 
 function addUser({ username, email, nama, panggilan, roles, hash }) {
